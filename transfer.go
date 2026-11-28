@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -186,6 +187,9 @@ func downloadFile(client *sftp.Client, remotePath, localPath string, mode os.Fil
 }
 
 func downloadDir(client *sftp.Client, remoteRoot, localRoot string) (int, error) {
+	// The SFTP walker cleans child paths when joining them. Normalize the root
+	// too so prefix removal uses the same representation for every entry.
+	remoteRoot = path.Clean(remoteRoot)
 	if err := os.MkdirAll(localRoot, 0o755); err != nil {
 		return 0, fmt.Errorf("failed to create local directory: %w", err)
 	}
