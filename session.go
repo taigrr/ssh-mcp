@@ -270,12 +270,16 @@ func (s *SSHSession) pumpOutput(stdout io.Reader) {
 	buf := make([]byte, readBufferSize)
 	for s.isActive() {
 		n, err := stdout.Read(buf)
+		// Readers may return final bytes together with EOF or another error.
+		// Deliver those bytes before deactivating the session.
+		if n > 0 {
+			_, _ = s.emulator.Write(buf[:n])
+			s.feedTap(buf[:n])
+		}
 		if err != nil {
 			s.markInactive()
 			return
 		}
-		_, _ = s.emulator.Write(buf[:n])
-		s.feedTap(buf[:n])
 	}
 }
 
